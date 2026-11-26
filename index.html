@@ -277,6 +277,11 @@ details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;backgr
 .dl-fest{font-size:12px;color:#6B5E9B;font-style:italic;padding-top:3px}
 .dl-evs{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
 .rgb{display:inline-flex;gap:4px}.rgb button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #B9B4E4;background:#fff;color:#3F3890;font-size:13px;cursor:pointer}.rgb button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.evi{border:1px solid var(--line);border-left:5px solid #4B44A3;border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card,#fff)}
+.evi.r{border-left-color:#E5242F}.evi.a{border-left-color:#F2B600}.evi.v{border-left-color:#1DB46E}.evi.g{border-left-color:#B5B2CB;opacity:.8}
+.evi .evt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.evi b{font-size:15px}.evi small{display:block;color:var(--ink2);margin-top:3px}
+.evi .sap{font-size:12px;font-weight:700;background:var(--accsoft);color:#3F3890;border-radius:6px;padding:1px 7px;margin-right:6px}
+.evi .eact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.evi details{margin-top:6px}
 .hrbox{display:flex;flex-direction:column;gap:12px}
 .hrbox .chips{margin:0}.hrbox .chip{min-height:40px;padding:0 14px}
 .hrres{background:var(--accsoft);border-radius:10px;padding:10px 12px;color:#3F3890;font-weight:600}.hrres small{display:block;font-weight:400;color:var(--ink2)}
@@ -345,7 +350,7 @@ function mostrarRed() {
   if (pendientes > 0) { e.textContent = msgRed || 'Conectando con el servidor… puede tardar hasta un minuto. No cierres la página.'; e.style.display = 'block'; }
   else e.style.display = 'none';
 }
-const ESPERADO = { guardarHorario: 'ficha', usuarios: 'usuarios', sesion: 'persona', catalogo: 'personas', inicio: 'ofertas', ficha: 'oferta', login: 'token', crearOferta: 'id', guardarOferta: null, cambiarEstado: 'ficha', confirmarEstado: 'ficha', aplazar: 'ficha', reactivar: 'ficha', guardarItem: 'checklist', agregarItem: 'checklist', moverItem: 'checklist', agregarNota: 'notas', archivarNota: 'notas', agregarOpinion: 'opiniones', facturacion: 'docentes', guardarDocente: 'docente', guardarContrato: 'contrato', eliminarContrato: 'eliminado', tareas: 'tareas', crearTarea: 'tarea', actualizarTarea: 'tarea', eliminarTarea: 'eliminado', liquidacion: 'liquidacion', guardarLiquidacion: 'liquidacion', aprobarLiquidacion: 'liquidacion', devolverLiquidacion: 'liquidacion', metaAnual: 'meta', guardarMeta: 'meta', configuracion: 'secciones', guardarConfiguracion: 'secciones', anios: 'anios', habilitarAnio: 'anios', archivarAnio: 'anios', desarchivarAnio: 'anios' };
+const ESPERADO = { guardarEvento: 'ficha', eliminarEvento: 'ficha', guardarHorario: 'ficha', usuarios: 'usuarios', sesion: 'persona', catalogo: 'personas', inicio: 'ofertas', ficha: 'oferta', login: 'token', crearOferta: 'id', guardarOferta: null, cambiarEstado: 'ficha', confirmarEstado: 'ficha', aplazar: 'ficha', reactivar: 'ficha', guardarItem: 'checklist', agregarItem: 'checklist', moverItem: 'checklist', agregarNota: 'notas', archivarNota: 'notas', agregarOpinion: 'opiniones', facturacion: 'docentes', guardarDocente: 'docente', guardarContrato: 'contrato', eliminarContrato: 'eliminado', tareas: 'tareas', crearTarea: 'tarea', actualizarTarea: 'tarea', eliminarTarea: 'eliminado', liquidacion: 'liquidacion', guardarLiquidacion: 'liquidacion', aprobarLiquidacion: 'liquidacion', devolverLiquidacion: 'liquidacion', metaAnual: 'meta', guardarMeta: 'meta', configuracion: 'secciones', guardarConfiguracion: 'secciones', anios: 'anios', habilitarAnio: 'anios', archivarAnio: 'anios', desarchivarAnio: 'anios' };
 async function enviar(accion, datos, limite) {
   const t0 = performance.now();
   const ctl = new AbortController();
@@ -671,7 +676,7 @@ function vistaCalendario() {
   const ini = sem ? semanaBase(S.mesCal) : lunesDe(S.mesCal + '-01'); const fin = sem ? sumaDias(ini, 6) : sumaDias(lunesDe(finMes), 6);
   const ofs = S.inicio.ofertas.filter((o) => o.estado !== 'Cancelado' && calVisible(o));
   const ev = eventosPorDia(ofs, ini, fin);
-  const fest = {}; (S.inicio.festivos || []).forEach((f) => { fest[String(f.fecha).slice(0, 10)] = t(f.nombre); });
+  const fest = {}; ((S.inicio && S.inicio.festivos) || []).forEach((f) => { fest[String(f.fecha).slice(0, 10)] = t(f.nombre); });
   const celdas = [];
   for (let iso = ini; iso <= fin; iso = sumaDias(iso, 1)) {
     const fuera = !sem && iso.slice(0, 7) !== S.mesCal;
@@ -772,6 +777,7 @@ function fichaDatos(F) {
     if (idx < F.pasos.indexOf(estadoEjec(o.tipo))) accion += detCancelar;
     accion += '</div>';
   }
+  const conEv = !!(F.eventos && F.eventos.length);
   const apoyos = o.apoyos ? o.apoyos.split(',').filter(Boolean) : [];
   const opt0 = (cond) => (cond ? '<option value="">Elige…</option>' : '');
   const form = '<section class="card"><h2>Datos básicos</h2><form id="fDatos"><div class="fgrid">' +
@@ -779,20 +785,20 @@ function fichaDatos(F) {
     (sinTipo ? '<div class="f"><label for="d_tipo">Tipo (obligatorio; después no se puede cambiar)</label><select id="d_tipo" ' + PEND_ESTILO + '><option value="">Elige…</option>' + (S.cat.tipos || []).map((x) => opcion(x, t(x))).join('') + '</select></div>' : campo('d_tipo_ro', 'Tipo', t(o.tipo), 'text', 'disabled')) +
     '<div class="f"><label for="d_pub">Público' + (esPend(F, 'Publico') ? ' (obligatorio)' : '') + '</label><select id="d_pub" ' + (esPend(F, 'Publico') ? PEND_ESTILO : '') + '>' + opt0(!o.publico) + opcion('Abierto', 'Abierto', o.publico === 'Abierto') + opcion('Cerrado', 'Cerrado', o.publico === 'Cerrado') + '</select></div>' +
     '<div class="f"><label for="d_resp">Responsable' + (esPend(F, 'Responsable') ? ' (obligatorio)' : '') + '</label><select id="d_resp" ' + (esPend(F, 'Responsable') ? PEND_ESTILO : '') + '>' + opt0(!o.responsable) + S.cat.personas.map((p) => opcion(p.id, p.nombre, p.id === o.responsable)).join('') + '</select></div>' +
-    campo('d_fi', 'Fecha de inicio' + (esPend(F, 'Fecha de inicio') ? ' (obligatoria)' : ' (opcional)'), o.fecha_inicio, 'date', esPend(F, 'Fecha de inicio') ? PEND_ESTILO : '') + campo('d_ff', 'Fecha de fin (opcional)', o.fecha_fin, 'date') +
+    (conEv ? campo('d_fi', 'Fecha de inicio (se calcula de los eventos)', o.fecha_inicio, 'date', 'disabled') + campo('d_ff', 'Fecha de fin (se calcula de los eventos)', o.fecha_fin, 'date', 'disabled') : campo('d_fi', 'Fecha de inicio' + (esPend(F, 'Fecha de inicio') ? ' (obligatoria)' : ' (opcional)'), o.fecha_inicio, 'date', esPend(F, 'Fecha de inicio') ? PEND_ESTILO : '') + campo('d_ff', 'Fecha de fin (opcional)', o.fecha_fin, 'date')) +
     campo('d_link', 'Link de publicación', o.link) +
-    campo('d_ins', 'Inscritos', o.inscritos, 'number', 'min="0"') + campo('d_min', 'Mínimo de inscritos (punto de equilibrio)', o.minimo_inscritos, 'number', 'min="0"') +
+    (conEv ? campo('d_ins', 'Inscritos (suma de los eventos)', o.inscritos, 'number', 'disabled') + campo('d_min', 'Mínimo de inscritos (suma de los eventos)', o.minimo_inscritos, 'number', 'disabled') : campo('d_ins', 'Inscritos', o.inscritos, 'number', 'min="0"') + campo('d_min', 'Mínimo de inscritos (punto de equilibrio)', o.minimo_inscritos, 'number', 'min="0"')) +
     (o.estado === 'Aplazado' ? campo('d_motap', 'Motivo del aplazamiento' + (esPend(F, 'Motivo del aplazamiento') ? ' (obligatorio)' : ''), o.motivo_aplazamiento, 'text', esPend(F, 'Motivo del aplazamiento') ? PEND_ESTILO : '') : '') + '</div>' +
     '<div class="f"><label>Personas de apoyo</label>' + checksPersonas('d_apoyo', apoyos, o.responsable) + '</div>' +
     '<h3 style="margin-top:8px">Requisitos para abrir inscripciones</h3><div class="fgrid">' +
-    campo('d_prop', 'Propuesta (referencia)', o.propuesta) + campo('d_sap', 'SAP' + (esPend(F, 'SAP') ? ' (obligatorio)' : ''), o.sap, 'text', esPend(F, 'SAP') ? PEND_ESTILO : '') + campo('d_oi', 'Orden interna (OI)' + (esPend(F, 'Orden interna') ? ' (obligatoria)' : ''), o.orden_interna, 'text', esPend(F, 'Orden interna') ? PEND_ESTILO : '') +
+    campo('d_prop', 'Propuesta (referencia)', o.propuesta) + (conEv ? campo('d_sap', 'SAP (uno por evento)', o.sap, 'text', 'disabled') : campo('d_sap', 'SAP' + (esPend(F, 'SAP') ? ' (obligatorio)' : ''), o.sap, 'text', esPend(F, 'SAP') ? PEND_ESTILO : '')) + campo('d_oi', 'Orden interna (OI)' + (esPend(F, 'Orden interna') ? ' (obligatoria)' : ''), o.orden_interna, 'text', esPend(F, 'Orden interna') ? PEND_ESTILO : '') +
     campo('d_avf', 'Fecha del aval de presupuesto', o.aval_fecha, 'date') + campo('d_avr', 'Referencia del aval (correo)', o.aval_referencia) + '</div>' +
     campo('d_motivo', 'Motivo (obligatorio si cambias una fecha que ya estaba registrada)', '') +
     '<button class="btn" type="submit">Guardar cambios</button></form></section>';
-  if (S.hrId !== o.codigo_provisional) { S.hr = hrBorrador(F); S.hrId = o.codigo_provisional; }
+  if (S.hrId !== o.codigo_provisional) { S.hr = hrBorrador(F); S.hrId = o.codigo_provisional; S.evForm = null; }
   return '<div class="stack">' +
     (conds.length ? '<section class="card pin"><h2>Notas que no se pueden olvidar</h2>' + conds.map((n) => '<div class="row"><b>' + esc(n.texto) + '</b><small>' + esc(n.autor) + ' · ' + fechaHora(n.creada_en) + '</small></div>').join('') + '</section>' : '') +
-    '<section class="card"><h2>Ciclo de vida</h2>' + (pasos ? '<div class="steps">' + pasos + '</div>' : '') + accion + '</section>' + form + '<section class="card" id="hr_sec">' + htmlHorario(F) + '</section></div>';
+    '<section class="card"><h2>Ciclo de vida</h2>' + (pasos ? '<div class="steps">' + pasos + '</div>' : '') + accion + '</section>' + form + (conEv || S.evForm ? '' : '<section class="card" id="hr_sec">' + htmlHorario(F) + '</section>') + '<section class="card" id="ev_sec">' + htmlEventos(F) + '</section></div>';
 }
 function estadoEjec(tipo) { return TIPOS_EVENTO.indexOf(tipo) >= 0 ? 'En ejecucion' : 'Ejecucion'; }
 
@@ -1856,7 +1862,14 @@ function datosMeses() {
   const hoyM = S.inicio.hoy.slice(0, 7); const f = S.fx.inicio;
   const base = filtrar('inicio'); const buscando = !!(f.q.trim() || f.resp);
   const antes = []; const sin = []; const porMes = {};
-  base.forEach((o) => { const m = o.fecha_inicio ? o.fecha_inicio.slice(0, 7) : ''; if (!m) sin.push(o); else if (m < hoyM) antes.push(o); else (porMes[m] = porMes[m] || []).push(o); });
+  const poner = (o, m) => { if (!m) { if (sin.indexOf(o) < 0) sin.push(o); } else if (m < hoyM) { if (antes.indexOf(o) < 0) antes.push(o); } else { const l = (porMes[m] = porMes[m] || []); if (l.indexOf(o) < 0) l.push(o); } };
+  base.forEach((o) => {
+    if (o.eventos && o.eventos.length) {   /* una OI con varios eventos aparece en cada mes donde empieza uno de ellos */
+      const ms = {}; o.eventos.forEach((e) => { if (e.estado === 'Cancelado' || !e.fecha_inicio) return; const m = e.fecha_inicio.slice(0, 7); if (m < hoyM && e.estado === 'Realizado') return; ms[m] = 1; });
+      const lista = Object.keys(ms); if (lista.length) { lista.forEach((m) => poner(o, m)); return; }
+    }
+    poner(o, o.fecha_inicio ? o.fecha_inicio.slice(0, 7) : '');
+  });
   antes.sort(ordenFecha); sin.sort(ordenFecha); Object.keys(porMes).forEach((k) => porMes[k].sort(ordenFecha));
   const keys = []; let m = hoyM; const ult = Object.keys(porMes).sort().pop() || hoyM; let fin = mesSiguiente(mesSiguiente(hoyM)); if (ult > fin) fin = ult;
   while (m <= fin && keys.length < 24) { keys.push(m); m = mesSiguiente(m); }
@@ -1883,6 +1896,13 @@ function htmlMesChips() {
   out.push(chip('todos', 'Todos', D.buscando ? nOf(D.base.length, 'resultado', 'resultados') : nOf(D.base.length, 'oferta', 'ofertas'), 0, 'dash'));
   return out.join('');
 }
+function rangoCorto(a, b) { if (!a) return ''; const f = (x) => Number(x.slice(8)) + ' ' + MESES[Number(x.slice(5, 7)) - 1]; return !b || b === a ? f(a) : (a.slice(5, 7) === b.slice(5, 7) ? Number(a.slice(8)) + ' al ' + f(b) : f(a) + ' al ' + f(b)); }
+function resumenEventos(o) {
+  const evs = o.eventos || []; const hoy = S.inicio.hoy.slice(0, 10);
+  const vivos = evs.filter((e) => e.estado !== 'Cancelado');
+  const prox = vivos.filter((e) => e.estado !== 'Realizado' && (e.fecha_fin || e.fecha_inicio) >= hoy)[0] || vivos.filter((e) => e.estado !== 'Realizado')[0];
+  return plural(evs.length, 'evento', 'eventos') + (prox ? ' · próximo: ' + (prox.edicion || 'evento') + (prox.fecha_inicio ? ' del ' + rangoCorto(prox.fecha_inicio, prox.fecha_fin) : '') : ' · todos realizados');
+}
 function tarjetaOf(o, conMes, hoyM, tipo, det) {
   const col = o.semaforo === 'rojo' ? '#E5242F' : o.semaforo === 'amarillo' ? '#F2B600' : (o.por_liquidar ? '#FF8A00' : '');
   let dt = '';
@@ -1895,7 +1915,8 @@ function tarjetaOf(o, conMes, hoyM, tipo, det) {
   if (hayAlerta(o)) est.push('<span class="st" style="color:' + (o.semaforo === 'rojo' ? '#B01822' : '#7A5C00') + '" title="' + esc(o.semaforo_motivo || '') + '"><i style="background:' + col + '"></i>' + (o.semaforo === 'rojo' ? 'Alerta roja' : 'Alerta amarilla') + '</span>');
   if (o.por_liquidar) est.push('<span class="st" style="color:#8F4A00" title="El evento terminó y la liquidación con valores reales aún no está aprobada"><i style="background:#FF8A00"></i>Por liquidar</span>');
   if (o.pendientes.length) est.push('<span class="st" style="color:var(--ink2)" title="' + esc(pendTxt(o.pendientes)) + '">' + o.pendientes.length + (o.pendientes.length > 1 ? ' pendientes' : ' pendiente') + '</span>');
-  return '<div class="oc"' + (col ? ' style="border-left-color:' + col + '"' : '') + '>' + dt + '<div style="flex:1;min-width:0"><div class="nmr">' + tp + '<a class="nm" href="#/oferta/' + esc(o.id) + '">' + esc(o.nombre) + '</a></div><small>' + resp + ' · ' + esc(o.estado ? t(o.estado) : 'Sin estado') + '</small>' + (det ? '<span class="sesd">' + esc(det) + '</span>' : (resumenHorario(o) ? '<span class="rep">' + esc(resumenHorario(o)) + (o.fecha_inicio && o.fecha_fin ? ' · del ' + Number(o.fecha_inicio.slice(8)) + ' ' + MESES[Number(o.fecha_inicio.slice(5, 7)) - 1] + ' al ' + Number(o.fecha_fin.slice(8)) + ' ' + MESES[Number(o.fecha_fin.slice(5, 7)) - 1] : '') + '</span>' : (o.espacio ? '<span class="sesd" style="font-weight:400;color:var(--ink2)">' + esc(o.espacio) + '</span>' : ''))) +
+  const chipEv = (!det && o.eventos && o.eventos.length) ? '<span class="rep">' + esc(resumenEventos(o)) + '</span>' : '';
+  return '<div class="oc"' + (col ? ' style="border-left-color:' + col + '"' : '') + '>' + dt + '<div style="flex:1;min-width:0"><div class="nmr">' + tp + '<a class="nm" href="#/oferta/' + esc(o.id) + '">' + esc(o.nombre) + '</a></div><small>' + resp + ' · ' + esc(o.estado ? t(o.estado) : 'Sin estado') + '</small>' + (det ? '<span class="sesd">' + esc(det) + '</span>' : chipEv || (resumenHorario(o) ? '<span class="rep">' + esc(resumenHorario(o)) + (o.fecha_inicio && o.fecha_fin ? ' · del ' + Number(o.fecha_inicio.slice(8)) + ' ' + MESES[Number(o.fecha_inicio.slice(5, 7)) - 1] + ' al ' + Number(o.fecha_fin.slice(8)) + ' ' + MESES[Number(o.fecha_fin.slice(5, 7)) - 1] : '') + '</span>' : (o.espacio ? '<span class="sesd" style="font-weight:400;color:var(--ink2)">' + esc(o.espacio) + '</span>' : ''))) +
     (apoyan || est.length ? '<div class="bd">' + apoyan + est.join('') + '</div>' : '') + '</div></div>';
 }
 /* ----- fechas y días ----- */
@@ -1910,13 +1931,23 @@ const listaY = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.le
 function horaTxt(h) { if (!h) return ''; const p = h.split(':').map(Number); const ap = p[0] >= 12 ? 'p. m.' : 'a. m.'; return (p[0] % 12 || 12) + ':' + (p[1] < 10 ? '0' : '') + p[1] + ' ' + ap; }
 function horaRango(a, b) { if (!a) return ''; if (!b) return horaTxt(a); const x = horaTxt(a); const y = horaTxt(b); return x.slice(-5) === y.slice(-5) ? x.slice(0, -5).trim() + ' – ' + y : x + ' – ' + y; }
 const SES_MEMO = {};
+const virtEv = (o, e) => Object.assign({}, o, { eventos: null, fecha_inicio: e.fecha_inicio, fecha_fin: e.fecha_fin, espacio: e.espacio, horario: e.horario, semaforo: e.semaforo || o.semaforo, semaforo_motivo: e.semaforo_motivo || '', edicion: e.edicion, evId: e.id, evEstado: e.estado });
 function sesionesDe(o) {
-  const h = o.horario; const key = o.id + '|' + o.fecha_inicio + '|' + o.fecha_fin + '|' + o.espacio + '|' + (h ? JSON.stringify(h) : '') + '|' + (S.inicio.festivos || []).length;
+  if (!o.eventos || !o.eventos.length) return sesionesUno(o);
+  const key = 'E|' + o.id + '|' + JSON.stringify(o.eventos) + '|' + ((S.inicio && S.inicio.festivos) || []).length;
+  if (SES_MEMO[key]) return SES_MEMO[key];
+  let res = [];
+  o.eventos.forEach((e) => { if (e.estado === 'Cancelado') return; const vo = virtEv(o, e); sesionesUno(vo).forEach((x) => { res.push(Object.assign({}, x, { ed: e.edicion, evo: vo })); }); });
+  res.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
+  SES_MEMO[key] = res; return res;
+}
+function sesionesUno(o) {
+  const h = o.horario; const key = o.id + '|' + o.fecha_inicio + '|' + o.fecha_fin + '|' + o.espacio + '|' + (h ? JSON.stringify(h) : '') + '|' + ((S.inicio && S.inicio.festivos) || []).length;
   if (SES_MEMO[key]) return SES_MEMO[key];
   const esp0 = o.espacio || ''; const i = (o.fecha_inicio || '').slice(0, 10); const f = (o.fecha_fin || '').slice(0, 10); let res = [];
   const exc = {}; if (h) (h.excepciones || []).forEach((e) => { exc[e.fecha] = e; });
   if (h && h.modo === 'semanal' && i && f && h.dias && h.dias.length) {
-    const fest = {}; if (h.omitir_festivos !== false) (S.inicio.festivos || []).forEach((x) => { fest[String(x.fecha).slice(0, 10)] = 1; });
+    const fest = {}; if (h.omitir_festivos !== false) ((S.inicio && S.inicio.festivos) || []).forEach((x) => { fest[String(x.fecha).slice(0, 10)] = 1; });
     for (let d = i, g = 0; d <= f && g < 800; d = sumaDias(d, 1), g++) { const w = (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1; if (h.dias.indexOf(w) >= 0 && !fest[d] && !(exc[d] && exc[d].sin_sesion)) res.push({ fecha: d, hi: h.hora_inicio, hf: h.hora_fin }); }
   } else if (h && h.modo === 'sueltas' && h.fechas && h.fechas.length) {
     res = h.fechas.filter((x) => !(exc[x.fecha] && exc[x.fecha].sin_sesion)).map((x) => ({ fecha: x.fecha, hi: x.hora_inicio || h.hora_inicio, hf: x.hora_fin || h.hora_fin }));
@@ -1927,12 +1958,14 @@ function sesionesDe(o) {
 }
 function detalleSes(e) {
   const x = e.ses; if (!x) return ''; const p = [];
+  if (x.ed) p.push(x.ed);
   if (x.serie && x.total > 1) p.push('Sesión ' + x.n + ' de ' + x.total);
   if (x.hi) p.push(horaRango(x.hi, x.hf));
   if (x.espacio) p.push(x.espacio);
   return p.join(' · ');
 }
 function resumenHorario(o) {
+  if (o.eventos && o.eventos.length) return '';
   const h = o.horario; if (!h || h.modo === 'corridas') return '';
   const hr = h.hora_inicio ? ' · ' + horaRango(h.hora_inicio, h.hora_fin) : ''; const ep = o.espacio ? ' · ' + o.espacio : '';
   if (h.modo === 'semanal') return 'Repite: ' + listaY((h.dias || []).map((d) => DIAS_C[d])) + hr + ep;
@@ -1940,11 +1973,11 @@ function resumenHorario(o) {
 }
 function eventosPorDia(ofs, desde, hasta) {
   const ev = {};
-  ofs.forEach((o) => { sesionesDe(o).forEach((x) => { if (x.fecha >= desde && x.fecha <= hasta) (ev[x.fecha] = ev[x.fecha] || []).push({ tipo: x.tipo, o, ses: x }); }); });
+  ofs.forEach((o) => { sesionesDe(o).forEach((x) => { if (x.fecha >= desde && x.fecha <= hasta) (ev[x.fecha] = ev[x.fecha] || []).push({ tipo: x.tipo, o: x.evo || o, ses: x }); }); });
   return ev;
 }
 function htmlDiasRango(desde, hasta, ev) {
-  const hoy = S.inicio.hoy.slice(0, 10); const fest = {}; (S.inicio.festivos || []).forEach((f) => { fest[String(f.fecha).slice(0, 10)] = t(f.nombre); });
+  const hoy = S.inicio.hoy.slice(0, 10); const fest = {}; ((S.inicio && S.inicio.festivos) || []).forEach((f) => { fest[String(f.fecha).slice(0, 10)] = t(f.nombre); });
   let out = ''; let iso = desde;
   while (iso <= hasta) {
     const dow = new Date(iso + 'T00:00:00Z').getUTCDay();
@@ -2020,41 +2053,105 @@ function hrBorrador(F) {
   const h = F.horario; const o = F.oferta;
   return Object.assign({ modo: 'corridas', dias: [], hora_inicio: '', hora_fin: '', omitir_festivos: true, fechas: [], excepciones: [] }, h ? clon(h) : {}, { esp: o.espacio || '', cod: o.codigo_aula || '' });
 }
+function hrCtx() { if (S.evForm) return { id: S.fichaId, fecha_inicio: S.evForm.fecha_inicio, fecha_fin: S.evForm.fecha_fin }; const o = S.ficha.oferta; return { id: o.codigo_provisional, fecha_inicio: o.fecha_inicio, fecha_fin: o.fecha_fin }; }
 function hrResumen() {
-  const F = S.ficha; const o = F.oferta; const H = S.hr;
+  const F = S.ficha; const o = hrCtx(); const H = S.hr;
   if (H.modo === 'corridas') return '<b>Fechas corridas</b><small>' + (o.fecha_inicio ? 'Del ' + esc(fecha(o.fecha_inicio)) + (o.fecha_fin ? ' al ' + esc(fecha(o.fecha_fin)) : '') + '. En el calendario aparecen el día de inicio y el de fin.' : 'Registra la fecha de inicio en Datos básicos.') + '</small>';
-  const tmp = { id: o.codigo_provisional, fecha_inicio: o.fecha_inicio, fecha_fin: o.fecha_fin, espacio: H.esp, horario: H };
+  const tmp = { id: o.id, fecha_inicio: o.fecha_inicio, fecha_fin: o.fecha_fin, espacio: H.esp, horario: H };
   if (H.modo === 'semanal') {
     if (!o.fecha_inicio || !o.fecha_fin) return '<b>Falta el período</b><small>Para repetir por días, registra primero las fechas de inicio y de fin en Datos básicos.</small>';
     if (!H.dias.length) return '<b>Elige al menos un día de la semana</b>';
     const ses = sesionesDe(tmp).filter((x) => x.serie);
     if (!ses.length) return '<b>Con esos días no queda ninguna sesión</b><small>Revisa los días o el período.</small>';
-    const omit = H.omitir_festivos !== false ? (S.inicio.festivos || []).filter((x) => x.fecha >= o.fecha_inicio && x.fecha <= o.fecha_fin && H.dias.indexOf((new Date(x.fecha + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1) >= 0) : [];
+    const omit = H.omitir_festivos !== false ? ((S.inicio && S.inicio.festivos) || []).filter((x) => x.fecha >= o.fecha_inicio && x.fecha <= o.fecha_fin && H.dias.indexOf((new Date(x.fecha + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1) >= 0) : [];
     return '<b>' + cap(listaY(H.dias.slice().sort().map((d) => DIAS_N[d]))) + (H.hora_inicio ? ' · ' + esc(horaRango(H.hora_inicio, H.hora_fin)) : '') + (H.esp ? ' · ' + esc(H.esp) : '') + '</b><small>' + plural(ses.length, 'sesión', 'sesiones') + ' del ' + esc(fecha(ses[0].fecha)) + ' al ' + esc(fecha(ses[ses.length - 1].fecha)) + (omit.length ? ' · se omite ' + omit.map((x) => esc(fecha(x.fecha) + ' (' + t(x.nombre) + ')')).join(', ') : '') + '</small>';
   }
   if (!H.fechas.length) return '<b>Agrega al menos una fecha</b>';
   return '<b>' + plural(H.fechas.length, 'fecha suelta', 'fechas sueltas') + (H.esp ? ' · ' + esc(H.esp) : '') + '</b><small>' + H.fechas.map((x) => esc(fecha(x.fecha)) + (x.hora_inicio ? ' ' + esc(horaRango(x.hora_inicio, x.hora_fin)) : '')).join(' · ') + '</small>';
 }
 function pintarHrRes() { const e = document.getElementById('hr_res'); if (e) e.innerHTML = hrResumen(); }
-function htmlHorario(F) {
-  const o = F.oferta; const H = S.hr;
+function htmlHorCuerpo(F) {
+  const o = hrCtx(); const H = S.hr;
   const pEsp = esPend(F, 'Espacio o aula'); const pCod = esPend(F, 'Código de aula');
   const modos = [['corridas', 'Fechas corridas'], ['semanal', 'Se repite por días'], ['sueltas', 'Fechas sueltas']];
   const mb = '<div class="opts" role="group" aria-label="Cómo se dicta">' + modos.map((m) => '<button type="button" class="' + (H.modo === m[0] ? 'on' : '') + '" data-act="hr_modo" data-v="' + m[0] + '" aria-pressed="' + (H.modo === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   let cuerpo = '';
   if (H.modo !== 'corridas') {
-    if (H.modo === 'semanal') cuerpo += '<div><label>Días de la semana</label><div class="chips">' + [1, 2, 3, 4, 5, 6, 7].map((d) => '<button type="button" class="chip' + (H.dias.indexOf(d) >= 0 ? ' on' : '') + '" data-act="hr_dia" data-v="' + d + '" aria-pressed="' + (H.dias.indexOf(d) >= 0) + '">' + cap(DIAS_C[d]) + '</button>').join('') + '</div><p class="note" style="margin:6px 0 0">Las sesiones van desde la fecha de inicio hasta la de fin de la oferta' + (o.fecha_inicio && o.fecha_fin ? ' (' + esc(fecha(o.fecha_inicio)) + ' – ' + esc(fecha(o.fecha_fin)) + ').' : '; regístralas en Datos básicos.') + '</p></div>';
+    if (H.modo === 'semanal') cuerpo += '<div><label>Días de la semana</label><div class="chips">' + [1, 2, 3, 4, 5, 6, 7].map((d) => '<button type="button" class="chip' + (H.dias.indexOf(d) >= 0 ? ' on' : '') + '" data-act="hr_dia" data-v="' + d + '" aria-pressed="' + (H.dias.indexOf(d) >= 0) + '">' + cap(DIAS_C[d]) + '</button>').join('') + '</div><p class="note" style="margin:6px 0 0">Las sesiones van desde la fecha de inicio hasta la de fin del ' + (S.evForm ? 'evento' : 'de la oferta') + '' + (o.fecha_inicio && o.fecha_fin ? ' (' + esc(fecha(o.fecha_inicio)) + ' – ' + esc(fecha(o.fecha_fin)) + ').' : (S.evForm ? '; escríbelas arriba.' : '; regístralas en Datos básicos.')) + '</p></div>';
     cuerpo += '<div class="fgrid">' + campo('hr_hi', 'Hora de inicio' + (H.modo === 'sueltas' ? ' (general, opcional)' : ' (opcional)'), H.hora_inicio, 'time', 'data-hr="hora_inicio"') + campo('hr_hf', 'Hora de fin (opcional)', H.hora_fin, 'time', 'data-hr="hora_fin"') + '</div>';
     cuerpo += '<label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-hr="omitir_festivos"' + (H.omitir_festivos !== false ? ' checked' : '') + '> Omitir festivos (no hay sesión esos días)</label>';
     if (H.modo === 'sueltas') cuerpo += '<div><label>Fechas de las sesiones</label><div class="hrl">' + H.fechas.map((x, i) => '<span class="nchip">' + esc(fecha(x.fecha)) + (x.hora_inicio ? ' · ' + esc(horaRango(x.hora_inicio, x.hora_fin)) : '') + '<button type="button" data-act="hr_sf_del" data-i="' + i + '" aria-label="Quitar esta fecha">×</button></span>').join('') + '</div><div class="addr" style="margin-top:8px;flex-wrap:wrap"><input type="date" id="hr_sf" aria-label="Fecha" style="width:160px"><input type="time" id="hr_shi" aria-label="Hora de inicio" style="width:120px"><input type="time" id="hr_shf" aria-label="Hora de fin" style="width:120px"><button type="button" class="btn sec" data-act="hr_sf_add">+ Agregar fecha</button></div></div>';
     cuerpo += '<details' + (H.excepciones.length ? ' open' : '') + '><summary>Excepciones: una sesión que cambia de espacio o no se dicta</summary><div class="hrl" style="margin-top:8px">' + H.excepciones.map((x, i) => '<span class="nchip">' + esc(fecha(x.fecha)) + ' · ' + (x.sin_sesion ? 'sin sesión' : esc(x.espacio)) + '<button type="button" data-act="hr_ex_del" data-i="' + i + '" aria-label="Quitar esta excepción">×</button></span>').join('') + '</div><div class="addr" style="margin-top:8px;flex-wrap:wrap"><input type="date" id="hr_ef" aria-label="Fecha de la excepción" style="width:160px"><input id="hr_ee" placeholder="Espacio nuevo" aria-label="Espacio nuevo" maxlength="120" style="width:200px"><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)"><input type="checkbox" id="hr_es"> Sin sesión</label><button type="button" class="btn sec" data-act="hr_ex_add">+ Agregar</button></div></details>';
   }
+  return '<div><label>¿Cómo se dicta?</label>' + mb + '</div>' + cuerpo + '<div class="hrres" id="hr_res">' + hrResumen() + '</div>';
+}
+function htmlHorario(F) {
+  const pEsp = esPend(F, 'Espacio o aula'); const pCod = esPend(F, 'Código de aula'); const H = S.hr;
   return '<h2>Horario, espacio y aula</h2><p class="note">Indica dónde y cuándo se dicta. Si se repite (por ejemplo martes y jueves durante dos meses) sigue siendo una sola oferta: el calendario muestra cada sesión.</p><div class="hrbox">' +
     '<div class="fgrid">' + campo('d_esp', 'Espacio o aula (por ejemplo: Teatro, Aula A201)' + (pEsp ? ' (obligatorio)' : ''), H.esp, 'text', 'data-hr="esp" ' + (pEsp ? PEND_ESTILO : '')) + campo('d_aula', 'Código de aula (soporte de la solicitud' + (pCod ? ') (obligatorio' : '') + ')', H.cod, 'text', 'data-hr="cod" ' + (pCod ? PEND_ESTILO : '')) + '</div>' +
-    '<div><label>¿Cómo se dicta?</label>' + mb + '</div>' + cuerpo + '<div class="hrres" id="hr_res">' + hrResumen() + '</div>' +
+    htmlHorCuerpo(F) +
     '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" data-act="hr_guardar">Guardar horario</button><span id="hr_err" role="alert" style="color:#A3201A;font-weight:700;font-size:14px"></span></div></div>';
 }
-function pintarHr() { const e = document.getElementById('hr_sec'); if (e) e.innerHTML = htmlHorario(S.ficha); }
+function pintarHr() { if (S.evForm) { pintarEvForm(); return; } const e = document.getElementById('hr_sec'); if (e) e.innerHTML = htmlHorario(S.ficha); }
+function pintarEvForm() { const e = document.getElementById('ev_form'); if (e) e.innerHTML = htmlEvForm(); }
+
+/* ----- Eventos de una OI (cada SAP es un evento; la OI es la oferta) ----- */
+const EV_ESTADOS = ['Programado', 'En curso', 'Realizado', 'Cancelado'];
+const EV_COL = { rojo: ['r', '#E5242F'], amarillo: ['a', '#F2B600'], verde: ['v', '#1DB46E'], gris: ['g', '#B5B2CB'], sin_fecha: ['g', '#9E9BB5'] };
+function evBorrador(e) {
+  const base = { modo: 'corridas', dias: [], hora_inicio: '', hora_fin: '', omitir_festivos: true, fechas: [], excepciones: [] };
+  const h = e && e.horario ? clon(e.horario) : {};
+  delete h.editada_por; delete h.editada_en;
+  return Object.assign(base, h, { id: e ? e.id : '', edicion: e ? e.edicion : '', sap: e ? e.sap : '', fecha_inicio: e ? e.fecha_inicio : '', fecha_fin: e ? e.fecha_fin : '',
+    estado: e ? e.estado : 'Programado', inscritos: e && e.inscritos !== null ? String(e.inscritos) : '', minimo: e && e.minimo !== null ? String(e.minimo) : '', esp: e ? e.espacio : '', cod: e ? e.codigo_aula : '', motivo: '' });
+}
+function htmlEvForm() {
+  const F = S.ficha; const E = S.evForm; const nuevo = !E.id; const primero = nuevo && !(F.eventos && F.eventos.length);
+  const nota = primero ? '<p class="note" style="margin:0">El evento que ya tiene esta OI (' + esc(F.oferta.sap ? 'SAP ' + F.oferta.sap : 'sin SAP') + (F.oferta.fecha_inicio ? ' · ' + esc(fecha(F.oferta.fecha_inicio)) : '') + ') se conserva como «' + esc(F.oferta.cohorte || 'Edición 1') + '» y este será el segundo.</p>' : '';
+  return '<div class="hrbox" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0">' + (nuevo ? 'Nuevo evento de esta OI' : 'Editar evento') + '</h3>' + nota +
+    '<div class="fgrid">' + campo('ev_ed', 'Nombre de la edición (por ejemplo: Edición 2026-2)', E.edicion, 'text', 'data-hr="edicion" maxlength="120"') + campo('ev_sap', 'SAP de este evento', E.sap, 'text', 'data-hr="sap" maxlength="40"') +
+    campo('ev_fi', 'Fecha de inicio (obligatoria)', E.fecha_inicio, 'date', 'data-hr="fecha_inicio"') + campo('ev_ff', 'Fecha de fin', E.fecha_fin, 'date', 'data-hr="fecha_fin"') +
+    '<div class="f"><label for="ev_est">Estado del evento</label><select id="ev_est" data-hr="estado">' + EV_ESTADOS.map((x) => opcion(x, x, x === E.estado)).join('') + '</select></div>' +
+    campo('ev_ins', 'Inscritos', E.inscritos, 'number', 'min="0" data-hr="inscritos"') + campo('ev_min', 'Mínimo de inscritos', E.minimo, 'number', 'min="0" data-hr="minimo"') +
+    campo('ev_esp', 'Espacio o aula (por ejemplo: Teatro, Aula A201)', E.esp, 'text', 'data-hr="esp" maxlength="120"') + campo('ev_cod', 'Código de aula (soporte de la solicitud)', E.cod, 'text', 'data-hr="cod" maxlength="60"') + '</div>' +
+    htmlHorCuerpo(F) + (nuevo ? '' : campo('ev_mot', 'Motivo (obligatorio si cambias una fecha que ya estaba registrada)', E.motivo, 'text', 'data-hr="motivo"')) +
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" data-act="ev_guardar">' + (nuevo ? 'Agregar evento' : 'Guardar evento') + '</button><button type="button" class="btn sec" data-act="ev_cancelar">Cancelar</button><span id="hr_err" role="alert" style="color:#A3201A;font-weight:700;font-size:14px"></span></div></div>';
+}
+function htmlEventoFila(e) {
+  const c = EV_COL[e.semaforo] || EV_COL.gris; const rep = resumenHorario({ horario: e.horario, espacio: e.espacio });
+  const alerta = (e.semaforo === 'rojo' || e.semaforo === 'amarillo') ? '<span class="st" style="color:' + (e.semaforo === 'rojo' ? '#B01822' : '#7A5C00') + ';font-weight:700" title="' + esc(e.semaforo_motivo || '') + '"><i style="background:' + c[1] + ';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px"></i>' + (e.semaforo === 'rojo' ? 'Alerta roja' : 'Alerta amarilla') + '</span>' : '';
+  const datos = [fecha(e.fecha_inicio) + (e.fecha_fin && e.fecha_fin !== e.fecha_inicio ? ' → ' + fecha(e.fecha_fin) : ''), e.espacio, e.codigo_aula ? 'Código ' + e.codigo_aula : '',
+    e.inscritos !== null ? e.inscritos + (e.minimo !== null ? ' inscritos de ' + e.minimo : ' inscritos') : ''].filter(Boolean).map(esc).join(' · ');
+  return '<div class="evi ' + c[0] + '"><div class="evt"><b>' + (e.sap ? '<span class="sap">SAP ' + esc(e.sap) + '</span>' : '<span class="sap" style="background:#FFF3D6;color:#7A5C00">Sin SAP</span>') + esc(e.edicion || 'Evento') + '</b><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + alerta + '<span class="pill p">' + esc(e.estado) + '</span></span></div>' +
+    '<small>' + datos + '</small>' + (rep ? '<small>' + esc(rep) + '</small>' : '') +
+    '<div class="eact"><button type="button" class="btn sec" data-act="ev_editar" data-id="' + esc(e.id) + '">Editar</button></div>' +
+    ((F_evCuantos() > 1) ? '<details><summary>Eliminar este evento</summary><div class="f" style="margin-top:8px"><label for="evd_' + esc(e.id) + '">Motivo (obligatorio)</label><input id="evd_' + esc(e.id) + '" type="text"></div><button type="button" class="btn sec" data-act="ev_del" data-id="' + esc(e.id) + '">Eliminar evento</button></details>' : '') + '</div>';
+}
+const F_evCuantos = () => ((S.ficha && S.ficha.eventos) || []).length;
+function htmlEventos(F) {
+  const evs = F.eventos || []; const o = F.oferta;
+  let h = '<h2>Eventos de esta OI</h2><p class="note">La oferta es la orden interna (OI): aquí viven el presupuesto, el aval, las personas responsables y la liquidación, que es una sola y suma todos los eventos. Cada evento (cada SAP) tiene sus fechas, su espacio y su semáforo.</p>';
+  if (!evs.length) {
+    h += '<div class="evi"><div class="evt"><b>' + (o.sap ? '<span class="sap">SAP ' + esc(o.sap) + '</span>' : '<span class="sap" style="background:#FFF3D6;color:#7A5C00">Sin SAP</span>') + esc(o.cohorte || 'Evento único') + '</b></div><small>Hoy esta OI tiene un solo evento; sus datos están en «Datos básicos» y en «Horario, espacio y aula».</small></div>';
+  } else h += evs.map(htmlEventoFila).join('');
+  h += S.evForm ? '<div id="ev_form">' + htmlEvForm() + '</div>' : '<div style="margin-top:12px"><button type="button" class="btn sec" data-act="ev_nuevo">+ Agregar otro evento de esta OI</button></div>';
+  return h;
+}
+async function evGuardar() {
+  const E = S.evForm; const err = document.getElementById('hr_err'); const y = window.scrollY;
+  const evento = { id: E.id, sap: E.sap, edicion: E.edicion, fecha_inicio: E.fecha_inicio, fecha_fin: E.fecha_fin, estado: E.estado, inscritos: E.inscritos, minimo: E.minimo, espacio: E.esp, codigo_aula: E.cod,
+    horario: { modo: E.modo, dias: E.dias, hora_inicio: E.hora_inicio, hora_fin: E.hora_fin, omitir_festivos: E.omitir_festivos !== false, fechas: E.fechas, excepciones: E.excepciones } };
+  try {
+    const r = await api('guardarEvento', { id: S.fichaId, evento, motivo: E.motivo || '' });
+    S.ficha = r.ficha; S.evForm = null; S.hr = hrBorrador(S.ficha); S.hrId = S.fichaId; S.inicioSucio = true; flash('ok', E.id ? 'Evento guardado.' : 'Evento agregado.');
+  } catch (e) { if (!S.token) { vistaLogin(e.message); return; } if (err) err.textContent = e.message; return; }
+  vistaFicha(); window.scrollTo(0, y);
+}
+function evAbrir(e) {
+  S.evForm = evBorrador(e); S.hr = S.evForm; vistaFicha();
+  const el = document.getElementById('ev_form'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+}
+function evCerrar() { S.evForm = null; S.hr = hrBorrador(S.ficha); S.hrId = S.fichaId; const y = window.scrollY; vistaFicha(); window.scrollTo(0, y); }
 async function hrGuardar() {
   const F = S.ficha; const o = F.oferta; const H = S.hr; const err = document.getElementById('hr_err'); const y = window.scrollY;
   const cambios = {}; if ((H.esp || '') !== (o.espacio || '')) cambios.espacio = H.esp; if ((H.cod || '') !== (o.codigo_aula || '')) cambios.codigo_aula = H.cod;
@@ -2095,7 +2192,7 @@ async function ruta() {
     if (que === 'oferta') {
       if (S.fichaId !== h[1]) { S.tab = S.tabIr || 'datos'; S.tabIr = ''; const ya = S.inicio && S.inicio.ofertas.filter((o) => o.id === h[1])[0]; cargando(ya ? 'Abriendo «' + ya.nombre + '»…' : 'Abriendo la oferta…'); }
       S.fichaId = h[1];
-      tareas.push(api('ficha', { id: h[1] }).then((r) => { S.ficha = r; S.hrId = ''; }));
+      tareas.push(api('ficha', { id: h[1] }).then((r) => { S.ficha = r; S.hrId = ''; S.evForm = null; }));
     }
     if (que === 'tareas') {
       tareas.push(api('tareas').then((r) => { S.tareas = { lista: r.tareas, hoy: r.hoy }; S.tareasError = ''; }));
@@ -2187,6 +2284,8 @@ app.addEventListener('submit', async (ev) => {
     const apoyos = Array.from(document.querySelectorAll('input[name=d_apoyo]:checked')).map((x) => x.value).join(',');
     const nuevo = { nombre: val('d_nombre'), programa_base: val('d_prog'), cohorte: val('d_coh'), publico: val('d_pub'), responsable: val('d_resp'), apoyos, fecha_inicio: val('d_fi'), fecha_fin: val('d_ff'), link: val('d_link'), espacio: val('d_esp'), codigo_aula: val('d_aula'), inscritos: val('d_ins'), minimo_inscritos: val('d_min'), propuesta: val('d_prop'), sap: val('d_sap'), orden_interna: val('d_oi'), aval_fecha: val('d_avf'), aval_referencia: val('d_avr') };
     const norm = (k, v) => (k === 'apoyos' ? String(v).split(',').filter(Boolean).sort().join(',') : String(v === undefined || v === null ? '' : v));
+    if (!document.getElementById('d_esp')) { delete nuevo.espacio; delete nuevo.codigo_aula; }
+    if (S.ficha.eventos && S.ficha.eventos.length) ['fecha_inicio', 'fecha_fin', 'inscritos', 'minimo_inscritos', 'sap', 'espacio', 'codigo_aula'].forEach((k) => { delete nuevo[k]; });
     if (document.getElementById('d_tipo')) nuevo.tipo = val('d_tipo');
     if (document.getElementById('d_motap')) nuevo.motivo_aplazamiento = val('d_motap');
     const cambios = {}; Object.keys(nuevo).forEach((k) => { if (norm(k, nuevo[k]) !== norm(k, o[k])) cambios[k] = nuevo[k]; });
@@ -2266,6 +2365,14 @@ app.addEventListener('click', async (ev) => {
   }
   else if (a === 'hr_ex_del') { S.hr.excepciones.splice(Number(b.dataset.i), 1); pintarHr(); }
   else if (a === 'hr_guardar') { await hrGuardar(); }
+  else if (a === 'ev_nuevo') { evAbrir(null); }
+  else if (a === 'ev_editar') { const e = (S.ficha.eventos || []).filter((x) => x.id === b.dataset.id)[0]; if (e) evAbrir(e); }
+  else if (a === 'ev_cancelar') { evCerrar(); }
+  else if (a === 'ev_guardar') { await evGuardar(); }
+  else if (a === 'ev_del') {
+    const m = val('evd_' + b.dataset.id).trim(); if (!m) { flash('err', 'Escribe el motivo para eliminar el evento.'); const y = window.scrollY; vistaFicha(); window.scrollTo(0, y); return; }
+    await conAviso(() => api('eliminarEvento', { id: S.fichaId, id_evento: b.dataset.id, motivo: m }), 'Evento eliminado.', (r) => { S.ficha = r.ficha; S.hrId = ''; });
+  }
   else if (a === 'cfg_guardar') { await cfgGuardar(); }
   else if (a === 'plan_guardar') { await planGuardar(); }
   else if (a === 'grupo') { S.abiertos[b.dataset.key] = b.getAttribute('aria-expanded') !== 'true'; pintarResultados(b.dataset.ctx); }
