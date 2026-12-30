@@ -306,6 +306,17 @@ body:has(.login){min-height:100vh;background:radial-gradient(circle at 92% 6%,rg
 .login .dot{display:none}
 .login h1{width:44px;height:4px;overflow:hidden;background:#b5e04c;border-radius:2px;text-indent:-999px;margin:0 0 14px}
 .login .btn{width:100%;background:#0d3b4f;border-color:#0d3b4f;border-radius:999px}
+.areabar .asg.on{background:var(--acc);color:#fff}
+.mdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px;align-items:start}
+.mdi{border:2px dashed #bdd5d7;border-radius:14px;padding:14px 18px;background:#fff;display:flex;flex-direction:column}.mdi.fijo{border-style:solid;border-width:1px}.mdi b{font-size:18px}
+.mdas{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px}
+.mda{flex:1 1 300px;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:16px;background:linear-gradient(135deg,#0d3b4f,#0a6c7a);color:#fff}.mda:hover{text-decoration:none}
+.mda .n{width:56px;height:56px;border-radius:50%;border:6px solid #b5e04c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.mda b,.mda small{display:block}.mda b{font-size:19px}.mda em{margin-left:auto;color:#b5e04c;font-style:normal;font-weight:700}
+.mdh{display:flex;justify-content:space-between;padding:10px 14px;border-radius:10px;color:#fff}.mdh.r{background:#c8102e}.mdh.a{background:#ffc400;color:#0a2c3b}.mdh.v{background:#0e7a45}
+.mdt{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.mdt b,.mdt small{display:block}.mdt small{color:var(--ink2)}
+.mdok{min-width:44px;min-height:44px;border-radius:50%;border:1px solid #0e7a45;background:#fff;color:#0e7a45;font-size:18px;cursor:pointer}
+.mds,.mdf{margin-bottom:16px}.mdf summary{cursor:pointer;font-weight:700;min-height:32px}.mdc{display:flex;gap:8px;align-items:center;margin:0 0 12px}.mde{background:#dff1f0;border-radius:12px;padding:14px 18px}
 </style>
 </head>
 <body>
@@ -361,7 +372,7 @@ const flash = (tipo, msg) => { S.flash = { tipo, msg }; };
 
 /* ---------- servidor ---------- */
 let pendientes = 0; let avisoT = null; let msgRed = ''; let enVuelo = 0;
-const LECTURAS = ['usuarios', 'sesion', 'catalogo', 'inicio', 'ficha', 'login', 'facturacion', 'tareas', 'metaAnual', 'liquidacion', 'configuracion', 'anios'];
+const LECTURAS = ['usuarios', 'sesion', 'catalogo', 'inicio', 'ficha', 'login', 'midia', 'facturacion', 'tareas', 'metaAnual', 'liquidacion', 'configuracion', 'anios'];
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 function mostrarRed() {
   const e = document.getElementById('red'); if (!e) return;
@@ -424,7 +435,7 @@ function cerrarLocal() {
 }
 /** Guarda lo ya cargado para que, al recargar la página, Inicio aparezca al instante y se actualice por detrás. */
 function guardarCache() {
-  try { if (S.persona && S.cat && S.inicio) sessionStorage.setItem('ec_cache', JSON.stringify({ persona: S.persona, cat: S.cat, inicio: S.inicio })); } catch (e) { /* sin almacenamiento */ }
+  try { if (S.persona && S.cat && S.inicio && usaEC()) sessionStorage.setItem('ec_cache', JSON.stringify({ persona: S.persona, cat: S.cat, inicio: S.inicio })); } catch (e) { /* sin almacenamiento */ }
 }
 function restaurarCache() {
   try {
@@ -435,21 +446,24 @@ function restaurarCache() {
 
 /* ---------- vistas ---------- */
 function shell(activo, cuerpo) {
-  const area = areaDe(activo || hashActual());
-  let tabs;
+  const ruta0 = activo || hashActual();
+  const area = areaDe(ruta0);
+  let tabs = [];
   if (area === 'ext') tabs = [['extension', 'Resumen'], ['planeacion', 'Planeación']];
-  else if (area === 'proy') tabs = [['proyectos', 'Por definir']];
-  else { tabs = [['inicio', 'Inicio'], ['mis', 'Mis ofertas'], ['tareas', 'Mis tareas'], ['calendario', 'Calendario'], ['nueva', 'Nueva oferta'], ['facturacion', 'Facturación']]; if (puedeCfg()) tabs.push(['configuracion', 'Configuración']); }
-  const nomArea = area === 'ext' ? 'Extensión' : area === 'proy' ? 'Proyectos' : 'Educación continua';
-  const selector = esLider() ? '<div class="areabar" id="area_sel"><span>Área</span>' + [['ext', '#/extension', 'Extensión'], ['ec', '#/inicio', 'Educación continua'], ['proy', '#/proyectos', 'Proyectos']].map((x) => '<a class="asg' + (x[0] === area ? ' on' : '') + '" href="' + x[1] + '"' + (x[0] === area ? ' aria-current="page"' : '') + '>' + x[2] + '</a>').join('') + '</div>' : '';
+  else if (area === 'ec') { tabs = [['inicio', 'Inicio'], ['mis', 'Mis ofertas'], ['tareas', 'Mis tareas'], ['calendario', 'Calendario'], ['nueva', 'Nueva oferta'], ['facturacion', 'Facturación']]; if (puedeCfg()) tabs.push(['configuracion', 'Configuración']); }
+  const areas = [['midia', '#/midia', 'Mi Día']];
+  if (usaProy()) areas.push(['proy', '#/proyectos', 'Proyectos']);
+  if (usaEC()) areas.push(['ec', '#/inicio', 'Educación continua']);
+  if (verExt()) areas.push(['ext', '#/extension', 'Extensión']);
+  const sub = tabs.length ? '<nav class="areabar" aria-label="Secciones">' + tabs.map((x) => '<a class="asg' + (x[0] === activo ? ' on' : '') + '" href="#/' + x[0] + '">' + x[1] + (x[0] === 'tareas' ? badgeTareas() : '') + '</a>').join('') + '</nav>' : '';
   const fl = S.flash ? '<div class="flash ' + S.flash.tipo + '" role="status">' + esc(S.flash.msg) + '</div>' : '';
-  return '<header class="top"><div class="brand"><span class="dot"></span><span>Extensión FCS · <b>' + nomArea + '</b></span></div><nav class="nav">' +
-    tabs.map((x) => '<a class="tab' + (x[0] === activo ? ' on' : '') + '" href="#/' + x[0] + '">' + x[1] + (x[0] === 'tareas' ? badgeTareas() : '') + '</a>').join('') +
-    '</nav><div class="who"><button class="btn q tb" data-tour="boton">▶ Dame mi recorrido virtual</button><span>' + esc(S.persona ? S.persona.nombre : '') + '</span><button class="btn sec" data-act="salir">Salir</button></div></header>' + selector +
+  return '<header class="top"><div class="brand"><span>Extensión FCS-CES</span></div><nav class="nav" id="area_sel">' +
+    areas.map((x) => '<a class="tab' + (x[0] === area ? ' on' : '') + '" href="' + x[1] + '"' + (x[0] === area ? ' aria-current="page"' : '') + '>' + x[2] + '</a>').join('') +
+    '</nav><div class="who">' + (usaEC() ? '<button class="btn q tb" data-tour="boton">▶ Dame mi recorrido virtual</button>' : '') + '<span>' + esc(S.persona ? S.persona.nombre : '') + '</span><button class="btn sec" data-act="salir">Salir</button></div></header>' + sub +
     '<main class="wrap">' + fl + cuerpo + '</main>';
 }
 /** Lista inicial de nombres: la pantalla de ingreso aparece al instante y se actualiza después, sin esperar al servidor. */
-const USUARIOS_BASE = [{ id: 'andres', nombre: 'Andrés Ospina' }, { id: 'elisa', nombre: 'Elisa Velásquez' }, { id: 'jacobo', nombre: 'Jacobo Aguilar' }, { id: 'maribel', nombre: 'Maribel' }, { id: 'miguel', nombre: 'Miguel Ángel Zuleta' }];
+const USUARIOS_BASE = [{ id: 'andres', nombre: 'Andrés Ospina' }, { id: 'ana', nombre: 'Ana María Palacio' }, { id: 'elisa', nombre: 'Elisa Velásquez' }, { id: 'jacobo', nombre: 'Jacobo Aguilar' }, { id: 'maribel', nombre: 'Maribel' }, { id: 'mauricio', nombre: 'Mauricio Alzate' }, { id: 'miguel', nombre: 'Miguel Ángel Zuleta' }, { id: 'soraida', nombre: 'Soraida' }];
 function usuariosGuardados() {
   try { const x = JSON.parse(localStorage.getItem('ec_usuarios') || 'null'); if (Array.isArray(x) && x.length) return x; } catch (e) { /* sin almacenamiento */ }
   return USUARIOS_BASE;
@@ -1675,7 +1689,7 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && (S.tou
 /* ---------- áreas, configuración por año, planeación y años ---------- */
 const EDITORES_CFG = ['miguel', 'elisa'];
 const puedeCfg = () => !!S.persona && EDITORES_CFG.indexOf(S.persona.id) >= 0;
-const areaDe = (r) => (r === 'extension' || r === 'planeacion' ? 'ext' : r === 'proyectos' ? 'proy' : 'ec');
+const areaDe = (r) => (r === 'midia' ? 'midia' : r === 'extension' || r === 'planeacion' ? 'ext' : r === 'proyectos' ? 'proy' : 'ec');
 const REG = () => (S.inicio && S.inicio.reglas) || { anillo_rojo: 3, anillo_naranja: 5, anillo_amarillo: 10, alerta_rojo: 5, alerta_amarillo: 15 };
 const PLZ = () => (S.inicio && S.inicio.plazos) || { dias_certificado: 5, avisos_antes: [3, 1, 0], dias_aviso_vencida: 5 };
 const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -1683,7 +1697,7 @@ const DIAS_SEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const clon = (x) => JSON.parse(JSON.stringify(x));
 const nomCfg = (id) => { const p = S.cfgD && S.cfgD.personas; return String((p && p[id]) || nombrePersona(id) || id); };
 const etqAnio = (a) => (a.situacion === 'vigente' ? 'vigente' : a.situacion === 'proyeccion' ? 'proyección' : 'activo');
-const hashActual = () => (location.hash || '#/inicio').replace(/^#\/?/, '').split('/')[0];
+const hashActual = () => (location.hash || '#/midia').replace(/^#\/?/, '').split('/')[0];
 
 function chipEdicion(sec) {
   if (!sec) return '';
@@ -1864,9 +1878,6 @@ function planSet(k, v) {
 }
 
 /* ----- Proyectos (aún por definir) y consulta de años archivados ----- */
-function vistaProyectos() {
-  app.innerHTML = shell('proyectos', '<h1>Proyectos</h1><p class="sub">Proyectos y convenios de Extensión.</p><section class="card area pr" style="max-width:720px"><div><h2 style="font-size:22px;margin-bottom:4px">Esta área está por definir</h2><p class="note" style="margin:0">Se organizará igual que Educación continua, con sus propias pestañas. Se diseña en un siguiente tramo de la construcción.</p></div><div><a class="btn sec" href="#/extension">← Volver al resumen de Extensión</a></div></section>');
-}
 function vistaArchivo() {
   const y = S.archAnio;
   const cuerpo = '<div class="archb"><b>Estás viendo ' + y + ' (archivado)</b><span>Modo consulta: no se debe modificar nada hasta desarchivarlo.</span><span style="flex:1"></span><a class="btn sec" href="#/configuracion">← Volver a Configuración</a></div><h1>Ofertas de ' + y + '</h1><p class="sub">Año archivado: el equipo no lo ve. Solo Miguel y Elisa pueden consultarlo.</p>' + explorador('arch', 'Ofertas de ' + y);
@@ -2181,25 +2192,99 @@ async function hrGuardar() {
   vistaFicha(); window.scrollTo(0, y);
 }
 
+/* ---------- Mi Día y Proyectos ---------- */
+const NUEVOS = ['ana', 'soraida', 'mauricio'];
+const usaEC = () => !!S.persona && S.persona.rol !== 'Apoyo de Proyectos';
+const usaProy = () => !!S.persona && (['ana', 'elisa', 'soraida', 'maribel'].indexOf(S.persona.id) >= 0 || !usaEC());
+const verExt = () => !!S.persona && (S.persona.id === LIDER || S.persona.id === 'ana');
+/* El equipo de Educación continua se muestra igual que antes. */
+const soloEC = (cat) => { if (cat && cat.personas) { cat.todas = cat.todas || cat.personas; cat.personas = cat.todas.filter((p) => NUEVOS.indexOf(p.id) < 0); } return cat; };
+const fechaMD = (f) => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+const diasMD = (f) => Math.round((Date.parse(f) - Date.parse(S.md.hoy)) / 86400000);
+const venceMD = (f) => { if (!f) return 'sin fecha'; const d = diasMD(f); return d < 0 ? 'vencida hace ' + (-d) + ' d' : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'vence en ' + d + ' días'; };
+const nombreMD = (id) => S.md.personas[id] || id;
+function tareaMD(t) {
+  return '<div class="mdt"><div><b>' + esc(t.titulo) + '</b><small>' + esc([t.area, t.detalle, venceMD(t.vence), t.responsable === S.persona.id ? '' : 'la hace ' + nombreMD(t.responsable).split(' ')[0]].filter(Boolean).join(' · ')) + '</small></div>' +
+    (t.puede ? '<button class="mdok" data-md="ok" data-id="' + esc(t.id) + '" data-o="' + t.origen + '" aria-label="Marcar como hecha: ' + esc(t.titulo) + '">✓</button>' : '') + '</div>';
+}
+function formMD(area) {
+  const ids = Object.keys(S.md.personas);
+  return '<details class="card mdf"><summary>+ Nueva tarea</summary><form id="fMD" data-area="' + area + '">' +
+    '<div class="f"><label for="md_t">¿Qué hay que hacer?</label><input id="md_t" maxlength="200" required></div>' +
+    '<div class="f"><label for="md_r">¿Quién la hace?</label><select id="md_r">' + ids.map((k) => '<option value="' + esc(k) + '"' + (k === S.persona.id ? ' selected' : '') + '>' + esc(S.md.personas[k]) + '</option>').join('') + '</select></div>' +
+    '<div class="f"><label for="md_f">Fecha límite (opcional)</label><input id="md_f" type="date"></div>' +
+    '<div class="f"><label for="md_p">Proyecto (opcional)</label><select id="md_p"><option value="">Ninguno</option>' + S.md.proyectos.map((p) => '<option>' + p + '</option>').join('') + '</select></div>' +
+    '<label class="mdc"><input type="checkbox" id="md_reu"> Salió de la reunión</label><button class="btn" type="submit">Guardar</button></form></details>';
+}
+function columnasMD(lista) {
+  const col = (titulo, clase, filas) => '<section><h3 class="mdh ' + clase + '"><span>' + titulo + '</span><span>' + filas.length + '</span></h3>' + (filas.map(tareaMD).join('') || '<p class="note">Nada por aquí.</p>') + '</section>';
+  const con = lista.filter((t) => t.vence).sort((a, b) => (a.vence < b.vence ? -1 : 1));
+  const sin = lista.filter((t) => !t.vence);
+  return '<div class="mdg">' + col('Hoy a 3 días', 'r', con.filter((t) => diasMD(t.vence) <= 3)) + col('4 a 7 días', 'a', con.filter((t) => diasMD(t.vence) > 3 && diasMD(t.vence) <= 7)) + col('Más de 7 días', 'v', con.filter((t) => diasMD(t.vence) > 7)) + '</div>' +
+    (sin.length ? '<section class="card mds"><h2>Sin fecha</h2><div class="mdg">' + sin.map(tareaMD).join('') + '</div></section>' : '');
+}
+function vistaMiDia() {
+  const md = S.md;
+  const prox = usaEC() && S.inicio ? S.inicio.ofertas.filter((o) => o.dias !== null && o.dias >= 0 && o.dias <= 30 && o.estado !== 'Cancelado' && o.estado !== 'Aplazado').length : 0;
+  const area = (href, n, tit, sub) => '<a class="mda" href="' + href + '"><span class="n">' + n + '</span><span><b>' + tit + '</b><small>' + sub + '</small></span><em>Entrar →</em></a>';
+  const reunion = md.tareas.filter((t) => t.reunion);
+  app.innerHTML = shell('midia', '<h1>Hola, ' + esc(S.persona.nombre.split(' ')[0]) + '</h1><p class="sub">' + esc(fechaMD(md.hoy)) + ' · Esto es lo pendiente</p>' +
+    (verExt() ? '<div class="mdg">' + [1, 2, 3].map((n) => '<div class="mdi"><small>Indicador ' + n + '</small><b>Lo define Elisa</b></div>').join('') + '</div>' : '') +
+    '<div class="mdas">' + (usaProy() ? area('#/proyectos', md.proyectos.length, 'Proyectos', 'proyectos') : '') + (usaEC() ? area('#/inicio', prox, 'Educación continua', 'ofertas próximas a iniciar') : '') + '</div>' +
+    columnasMD(md.tareas) +
+    '<section class="card mds"><h2>Tareas que salieron de la reunión</h2><p class="note">Próxima reunión: ' + esc(fechaMD(md.proxima)) + '</p>' + (reunion.map(tareaMD).join('') || '<p class="note">Todavía no hay tareas de reunión.</p>') + '</section>' +
+    formMD('Extensión') + (md.esperando ? '<p class="mde"><b>Esperando a Mauricio:</b> ' + md.esperando + (md.esperando === 1 ? ' cosa por resolver.' : ' cosas por resolver.') + '</p>' : ''));
+}
+function vistaProyectos() {
+  app.innerHTML = shell('proyectos', '<h1>Proyectos</h1><p class="sub">Proyectos y convenios de Extensión.</p><div class="mdg">' +
+    S.md.proyectos.map((p) => '<div class="mdi fijo"><small>Proyecto</small><b>' + p + '</b><small>' + S.md.tareas.filter((t) => t.detalle === 'Proyecto ' + p && t.origen === 'ext').length + ' pendientes</small></div>').join('') + '</div>' +
+    columnasMD(S.md.tareas.filter((t) => t.origen === 'ext' && t.area === 'Proyectos')) + formMD('Proyectos'));
+}
+app.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-md="ok"]'); if (!b) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.o === 'ec') { await api('actualizarTarea', { id: b.dataset.id, cambios: { estado: 'Hecha' } }); S.tareas = null; }
+    else await api('mdMarcar', { id: b.dataset.id });
+    flash('ok', 'Tarea marcada como hecha.');
+  } catch (e) { if (!S.token) { vistaLogin(e.message); return; } flash('err', e.message); }
+  ruta();
+});
+app.addEventListener('submit', async (ev) => {
+  if (ev.target.id !== 'fMD') return;
+  ev.preventDefault();
+  const b = ev.target.querySelector('button'); b.disabled = true;
+  try {
+    await api('mdCrear', { datos: { area: ev.target.dataset.area, titulo: val('md_t'), responsable: val('md_r'), vence: val('md_f'), proyecto: val('md_p'), reunion: document.getElementById('md_reu').checked } });
+    flash('ok', 'Tarea guardada.'); ruta();
+  } catch (e) { if (!S.token) { vistaLogin(e.message); return; } b.disabled = false; flash('err', e.message); ruta(); }
+});
+
 /* ---------- enrutador ---------- */
 async function ruta() {
   if (!S.token) { vistaLogin(); return; }
-  const h = (location.hash || '#/inicio').replace(/^#\/?/, '').split('/');
-  const que = h[0] || 'inicio';
+  const h = (location.hash || '#/midia').replace(/^#\/?/, '').split('/');
+  const que = h[0] || 'midia';
   if (que === 'oferta' && !h[1]) { location.hash = '#/inicio'; return; }
-  if (['inicio', 'mis', 'tareas', 'calendario', 'nueva', 'oferta', 'facturacion', 'extension', 'planeacion', 'configuracion', 'proyectos', 'archivo'].indexOf(que) < 0) { location.hash = '#/inicio'; return; }
+  if (['midia', 'inicio', 'mis', 'tareas', 'calendario', 'nueva', 'oferta', 'facturacion', 'extension', 'planeacion', 'configuracion', 'proyectos', 'archivo'].indexOf(que) < 0) { location.hash = '#/midia'; return; }
   cargando('Cargando…');
   try {
     const tareas = [];
     if (!S.persona) tareas.push(api('sesion').then((r) => { S.persona = r.persona; }));
-    if (!S.cat) tareas.push(api('catalogo').then((r) => { S.cat = r; }));
+    if (!S.cat) tareas.push(api('catalogo').then((r) => { S.cat = soloEC(r); }));
+    if (!S.persona) { await Promise.all(tareas); tareas.length = 0; }
+    if (!usaEC() && ['midia', 'proyectos'].indexOf(que) < 0) { location.hash = '#/midia'; return; }
+    if (que === 'midia' || que === 'proyectos') {
+      tareas.push(api('midia').then((r) => { S.md = r; }));
+      if (que === 'midia' && usaEC() && !S.inicio) tareas.push(api('inicio').then((r) => { S.inicio = r; S.inicioT = Date.now(); }));
+    }
     let refrescar = false;
     if (que === 'inicio' || que === 'mis' || que === 'calendario' || que === 'extension') {
       if (S.precargado && S.inicio) { S.precargado = false; S.inicioT = Date.now(); }
       else if (S.inicio && !S.inicioSucio && S.inicioT && Date.now() - S.inicioT < 600000) { refrescar = Date.now() - S.inicioT > 20000; }
       else tareas.push(api('inicio').then((r) => { S.inicio = r; S.inicioT = Date.now(); S.inicioSucio = false; }));
     }
-    if (['planeacion', 'configuracion', 'proyectos', 'archivo'].indexOf(que) >= 0 && !S.inicio) tareas.push(api('inicio').then((r) => { S.inicio = r; S.inicioT = Date.now(); S.inicioSucio = false; }));
+    if (['planeacion', 'configuracion', 'archivo'].indexOf(que) >= 0 && !S.inicio) tareas.push(api('inicio').then((r) => { S.inicio = r; S.inicioT = Date.now(); S.inicioSucio = false; }));
     if (que === 'archivo' && puedeCfg()) {
       const ay = Number(h[1]);
       if (!ay) { location.hash = '#/configuracion'; return; }
@@ -2221,19 +2306,19 @@ async function ruta() {
       if (!S.inicio) tareas.push(api('inicio').then((r) => { S.inicio = r; S.inicioT = Date.now(); }));
     }
     await Promise.all(tareas);
-    if (['extension', 'planeacion', 'proyectos'].indexOf(que) >= 0 && S.persona.id !== LIDER) { location.hash = '#/inicio'; return; }
+    if ((['extension', 'planeacion'].indexOf(que) >= 0 && !verExt()) || (que === 'proyectos' && !usaProy())) { location.hash = '#/midia'; return; }
     if (['configuracion', 'archivo'].indexOf(que) >= 0 && !puedeCfg()) { location.hash = '#/inicio'; return; }
     if (que === 'configuracion' || que === 'planeacion') { S.anioConf = 0; await cargarCfg(que); }
     guardarCache();
     S.precargado = false;
-    if (que === 'inicio') vistaInicio(); else if (que === 'mis') vistaMis(); else if (que === 'calendario') vistaCalendario(); else if (que === 'extension') vistaExtension();
+    if (que === 'midia') vistaMiDia(); else if (que === 'inicio') vistaInicio(); else if (que === 'mis') vistaMis(); else if (que === 'calendario') vistaCalendario(); else if (que === 'extension') vistaExtension();
     else if (que === 'planeacion') vistaPlaneacion(); else if (que === 'configuracion') vistaConfiguracion(); else if (que === 'proyectos') vistaProyectos(); else if (que === 'archivo') vistaArchivo();
     else if (que === 'tareas') vistaTareas(); else if (que === 'nueva') vistaNueva(); else if (que === 'facturacion') { S.fa.edit = ''; S.fa.elim = ''; S.fa.borrador = null; vistaFacturacion(); } else vistaFicha();
     S.flash = null;
     if (refrescar) refrescarInicio(que);
-    if (que !== 'tareas' && !S.tareas && !S.tareasError) cargarTareas().then(trasTareas);
+    if (usaEC() && que !== 'tareas' && !S.tareas && !S.tareasError) cargarTareas().then(trasTareas);
     if (esLider() && (que === 'inicio' || que === 'extension')) cargarMeta();
-    tourAuto();
+    if (usaEC() && que !== 'midia' && que !== 'proyectos') tourAuto();
   } catch (e) {
     if (!S.token) { vistaLogin(e.codigo === 'SESION' ? e.message : ''); return; }
     vistaError(e.message, ruta);
@@ -2288,9 +2373,9 @@ app.addEventListener('submit', async (ev) => {
     const b = document.getElementById('bLogin'); b.disabled = true;
     try {
       const r = await api('login', { usuario: S.ultimoUsuario, clave: val('lc') });
-      S.token = r.token; S.persona = r.persona; S.cat = r.catalogo; S.inicio = r.inicio; S.precargado = true; guardarCache();
+      S.token = r.token; S.persona = r.persona; S.cat = soloEC(r.catalogo); S.inicio = r.inicio; S.precargado = !!r.inicio; guardarCache();
       try { sessionStorage.setItem('ec_token', S.token); } catch (e) { /* sin almacenamiento */ }
-      const dest = S.persona.id === LIDER ? '#/extension' : '#/inicio'; if (location.hash !== dest) location.hash = dest; else ruta();
+      const dest = '#/midia'; if (location.hash !== dest) location.hash = dest; else ruta();
     } catch (e) { vistaLogin(e.message); }
   } else if (id === 'fNueva') {
     const apoyos = Array.from(document.querySelectorAll('input[name=n_apoyo]:checked')).map((x) => x.value);
