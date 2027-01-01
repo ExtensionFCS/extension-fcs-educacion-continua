@@ -319,7 +319,8 @@ body:has(.login){min-height:100vh;background:radial-gradient(circle at 92% 6%,rg
 .mda b,.mda small{display:block}.mda b{font-size:19px}.mda em{margin-left:auto;color:#b5e04c;font-style:normal;font-weight:700}
 .mdh{display:flex;justify-content:space-between;padding:10px 14px;border-radius:10px;color:#fff}.mdh.r{background:#c8102e}.mdh.a{background:#ffc400;color:#0a2c3b}.mdh.v{background:#0e7a45}
 .mdt{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.mdt b,.mdt small{display:block}.mdt small{color:var(--ink2)}
-.mdok{min-width:44px;min-height:44px;border-radius:50%;border:1px solid #0e7a45;background:#fff;color:#0e7a45;font-size:18px;cursor:pointer}
+.mdok{flex:none;min-width:64px;min-height:44px;border-radius:10px;line-height:1.2;font-weight:700;border:1px solid #0e7a45;background:#fff;color:#0e7a45;font-size:12px;cursor:pointer}
+.mdgrp{background:#fff;border:1px solid var(--line);border-left:5px solid #22b8ad;border-radius:12px;padding:10px 14px;margin-bottom:8px}.mdgrp summary{display:block;cursor:pointer;min-height:44px}.mdgrp summary b,.mdgrp summary small{display:block}.mdn{background:#0d3b4f;color:#fff;border-radius:10px;padding:1px 9px;font-size:13px}.mdl{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.mdl small{display:block;color:#45606a}.mdmas summary{cursor:pointer;font-weight:700;min-height:44px;color:#0a6c7a}
 .mds,.mdf{margin-bottom:16px}.mdf summary{cursor:pointer;font-weight:700;min-height:32px}.mdc{display:flex;gap:8px;align-items:center;margin:0 0 12px}.mde{background:#dff1f0;border-radius:12px;padding:14px 18px}
 </style>
 </head>
@@ -1591,7 +1592,7 @@ function tourPasos() {
   const areas = ['Mi Día'].concat(usaProy() ? ['Proyectos'] : [], usaEC() ? ['Educación continua'] : [], verExt() ? ['Extensión'] : []);
   p.push({ ruta: '#/midia', sel: '#area_sel', t: 'Un solo lugar para todo', x: 'Todos entramos por Mi Día. Desde arriba pasas a tus áreas: ' + areas.join(', ') + '.' + (yo === 'ana' ? ' Como autora, puedes recorrerlas todas.' : '') });
   if (verExt()) p.push({ ruta: '#/midia', sel: '#md_ind', t: 'Indicadores', x: yo === LIDER ? 'Estos tres espacios son tuyos: piensa qué quieres ver apenas entras y lo dejamos ahí.' : 'Estos tres espacios son para lo que Elisa quiera ver apenas entra. Ella los define.' });
-  p.push({ ruta: '#/midia', sel: '#md_cols', t: 'Tus pendientes por semáforo', x: (md_todo() ? 'Ves los pendientes de todo el equipo, con quién hace cada uno.' : 'Ves lo que te toca hacer y lo que tú pediste.') + ' Se ordenan por lo que vence primero. Cuando termines algo, márcalo con ✓.' + (usaEC() ? ' Las tareas de Educación continua también aparecen aquí.' : '') });
+  p.push({ ruta: '#/midia', sel: '#md_cols', t: 'Tus pendientes por semáforo', x: (md_todo() ? 'Ves los pendientes de todo el equipo, con quién hace cada uno.' : 'Ves lo que te toca hacer y lo que tú pediste.') + ' Se ordenan por lo que vence primero. Cuando termines algo, toca «Marcar hecha» y sale de la lista.' + (usaEC() ? ' Las tareas de Educación continua también aparecen aquí.' : '') });
   p.push({ ruta: '#/midia', sel: '#md_reu_sec', t: 'La reunión del equipo', x: 'Aquí quedan los pasos acordados en la reunión del primer día hábil de cada semana. Al crear la tarea, marca «Salió de la reunión».' });
   p.push({ ruta: '#/midia', sel: '.mdf', t: 'Crear una tarea', x: 'Toca «+ Nueva tarea», escribe qué hay que hacer y elige quién la hace. La fecha límite y el proyecto son opcionales; con fecha, llega un recordatorio por correo cuando se acerca.' });
   if (usaProy()) p.push({ ruta: '#/proyectos', sel: '#md_proy', t: 'Proyectos', x: usaEC() ? 'Cada proyecto con sus pendientes. Debajo están las tareas de Proyectos y puedes crear nuevas.' : 'Este es tu espacio: cada proyecto con sus pendientes. Debajo están tus tareas, entre ellas revisar cifras de los proyectos, la lista de contratados y el manual de permisos con los archivos de novedades. Lo que falta está en blanco para que lo ajustes a tu ritmo.' });
@@ -2217,10 +2218,10 @@ const soloEC = (cat) => { if (cat && cat.personas) { cat.todas = cat.todas || ca
 const fechaMD = (f) => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 const diasMD = (f) => Math.round((Date.parse(f) - Date.parse(S.md.hoy)) / 86400000);
 const venceMD = (f) => { if (!f) return 'sin fecha'; const d = diasMD(f); return d < 0 ? 'vencida hace ' + (-d) + ' d' : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'vence en ' + d + ' días'; };
-const nombreMD = (id) => S.md.personas[id] || id;
+const nombreMD = (id) => { const n = String(S.md.personas[id] || id); return n.charAt(0).toUpperCase() + n.slice(1); };
 function tareaMD(t) {
   return '<div class="mdt"><div><b>' + esc(t.titulo) + '</b><small>' + esc([t.area, t.detalle, venceMD(t.vence), t.responsable === S.persona.id ? '' : 'la hace ' + nombreMD(t.responsable).split(' ')[0]].filter(Boolean).join(' · ')) + '</small></div>' +
-    (t.puede ? '<button class="mdok" data-md="ok" data-id="' + esc(t.id) + '" data-o="' + t.origen + '" aria-label="Marcar como hecha: ' + esc(t.titulo) + '">✓</button>' : '') + '</div>';
+    (t.puede ? '<button class="mdok" data-md="ok" data-id="' + esc(t.id) + '" data-o="' + t.origen + '" aria-label="Marcar como hecha: ' + esc(t.titulo) + '">Marcar<br>hecha</button>' : '') + '</div>';
 }
 function formMD(area) {
   const ids = Object.keys(S.md.personas);
@@ -2231,8 +2232,29 @@ function formMD(area) {
     '<div class="f"><label for="md_p">Proyecto (opcional)</label><select id="md_p"><option value="">Ninguno</option>' + S.md.proyectos.map((p) => '<option>' + p + '</option>').join('') + '</select></div>' +
     '<label class="mdc"><input type="checkbox" id="md_reu"> Salió de la reunión</label><button class="btn" type="submit">Guardar</button></form></details>';
 }
+function grupoMD(g) {
+  const t = g.filas[0];
+  return '<details class="mdgrp"><summary><b>' + esc(g.nombre) + ' <span class="mdn">' + g.filas.length + '</span></b><small>' + esc([t.area, 'la más urgente: ' + venceMD(t.vence), t.responsable === S.persona.id ? '' : 'la hace ' + nombreMD(t.responsable).split(' ')[0]].filter(Boolean).join(' · ')) + '</small></summary>' +
+    g.filas.map((x) => '<div class="mdl"><span>' + esc(g.corto(x)) + '<small>' + esc(venceMD(x.vence)) + '</small></span>' +
+      (x.puede ? '<button class="mdok" data-md="ok" data-id="' + esc(x.id) + '" data-o="' + x.origen + '" aria-label="Marcar como hecha: ' + esc(x.titulo) + '">Marcar<br>hecha</button>' : '') + '</div>').join('') + '</details>';
+}
+/* Junta en una sola fila las tareas iguales («Enviar certificados de X») de una misma persona. */
+function filasMD(filas) {
+  const patron = /^(.*?) de «(.+)»$/; const grupos = {};
+  const clave = (t) => { const m = patron.exec(t.titulo); return m ? m[1] + '|' + t.responsable : ''; };
+  filas.forEach((t) => { const k = clave(t); if (k) (grupos[k] = grupos[k] || []).push(t); });
+  const hechos = {}; const out = [];
+  filas.forEach((t) => {
+    const k = clave(t);
+    if (!k || grupos[k].length < 3) { out.push(tareaMD(t)); return; }
+    if (hechos[k]) return; hechos[k] = true;
+    out.push(grupoMD({ nombre: k.split('|')[0], filas: grupos[k], corto: (x) => patron.exec(x.titulo)[2] }));
+  });
+  if (out.length <= 5) return out.join('');
+  return out.slice(0, 5).join('') + '<details class="mdmas"><summary>Ver ' + (out.length - 5) + ' más</summary>' + out.slice(5).join('') + '</details>';
+}
 function columnasMD(lista) {
-  const col = (titulo, clase, filas) => '<section><h3 class="mdh ' + clase + '"><span>' + titulo + '</span><span>' + filas.length + '</span></h3>' + (filas.map(tareaMD).join('') || '<p class="note">Nada por aquí.</p>') + '</section>';
+  const col = (titulo, clase, filas) => '<section><h3 class="mdh ' + clase + '"><span>' + titulo + '</span><span>' + filas.length + '</span></h3>' + (filasMD(filas) || '<p class="note">Nada por aquí.</p>') + '</section>';
   const con = lista.filter((t) => t.vence).sort((a, b) => (a.vence < b.vence ? -1 : 1));
   const sin = lista.filter((t) => !t.vence);
   return '<div class="mdg">' + col('Hoy a 3 días', 'r', con.filter((t) => diasMD(t.vence) <= 3)) + col('4 a 7 días', 'a', con.filter((t) => diasMD(t.vence) > 3 && diasMD(t.vence) <= 7)) + col('Más de 7 días', 'v', con.filter((t) => diasMD(t.vence) > 7)) + '</div>' +
